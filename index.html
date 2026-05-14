@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteGuard — Сканер безопасности сайта</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg2: #0f1520;
+    --bg3: #151d2e;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --danger: #ff4466;
+    --warn: #ffaa00;
+    --ok: #00ff88;
+    --info: #7090ff;
+    --text: #e0eaff;
+    --muted: #5a7090;
+    --border: rgba(0,212,255,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grid bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
+
+  /* header */
+  header { text-align: center; margin-bottom: 3rem; }
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(0,212,255,0.4);
+  }
+  .logo span { color: var(--accent2); }
+  .tagline {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* scan box */
+  .scan-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .url-input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .url-input:focus { border-color: var(--accent); }
+  .url-input::placeholder { color: var(--muted); }
+  .scan-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.8rem;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .scan-btn:hover { background: #33ddff; transform: translateY(-1px); }
+  .scan-btn:active { transform: translateY(0); }
+  .scan-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .examples {
+    margin-top: 1rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .ex-label { font-size: 0.7rem; color: var(--muted); }
+  .ex-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ex-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* progress */
+  .progress-wrap { display: none; margin-bottom: 1.5rem; }
+  .progress-bar-bg {
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .progress-text { font-size: 0.72rem; color: var(--muted); }
+
+  /* results */
+  .results { display: none; }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .score-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .score-card .label { font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .score-card .value { font-family: 'Unbounded', sans-serif; font-size: 1.8rem; font-weight: 700; }
+
+  .section-title {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .checks-list { display: grid; gap: 8px; }
+  .check-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .check-item:hover { border-color: rgba(0,212,255,0.25); }
+  .check-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .check-body { flex: 1; min-width: 0; }
+  .check-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .check-title { font-weight: 500; font-size: 0.88rem; }
+  .badge {
+    font-size: 0.6rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-crit { background: rgba(255,68,102,0.15); color: var(--danger); border: 1px solid rgba(255,68,102,0.3); }
+  .badge-warn { background: rgba(255,170,0,0.15); color: var(--warn); border: 1px solid rgba(255,170,0,0.3); }
+  .badge-ok   { background: rgba(0,255,136,0.1); color: var(--ok); border: 1px solid rgba(0,255,136,0.2); }
+  .badge-info { background: rgba(112,144,255,0.1); color: var(--info); border: 1px solid rgba(112,144,255,0.2); }
+  .check-detail { font-size: 0.78rem; color: var(--muted); }
+  .check-hint { font-size: 0.72rem; color: rgba(90,112,144,0.8); margin-top: 2px; }
+
+  /* manual */
+  .manual-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+  .manual-title { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+  .manual-list { list-style: none; display: grid; gap: 6px; }
+  .manual-list li { font-size: 0.78rem; color: var(--muted); display: flex; gap: 8px; }
+  .manual-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+  .manual-list a { color: var(--accent); text-decoration: none; }
+  .manual-list a:hover { text-decoration: underline; }
+  .manual-list code { background: var(--bg3); padding: 1px 5px; border-radius: 3px; font-size: 0.72rem; color: var(--accent2); }
+
+  /* footer */
+  footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  /* scan animation */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .scanning { animation: pulse 1.2s ease infinite; }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.35s ease forwards; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">Site<span>Guard</span></div>
+    <div class="tagline">Сканер безопасности сайта</div>
+  </header>
+
+  <div class="scan-box">
+    <div class="input-row">
+      <input class="url-input" id="url-input" type="text" placeholder="site.ru или https://site.ru" />
+      <button class="scan-btn" id="scan-btn" onclick="startScan()">СКАНИРОВАТЬ</button>
+    </div>
+    <div class="examples">
+      <span class="ex-label">Примеры:</span>
+      <button class="ex-btn" onclick="setUrl('google.com')">google.com</button>
+      <button class="ex-btn" onclick="setUrl('tinkoff.ru')">tinkoff.ru</button>
+      <button class="ex-btn" onclick="setUrl('raketa-five.vercel.app')">raketa-five.vercel.app</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-text" id="progress-text"></div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="label">Оценка</div>
+        <div class="value" id="score-grade">—</div>
+      </div>
+      <div class="score-card">
+        <div class="label">Критичных</div>
+        <div class="value" id="cnt-crit" style="color:var(--danger)">0</div>
+      </div>
+      <div class="score-card">
+        <div class="label">Важных</div>
+        <div class="value" id="cnt-warn" style="color:var(--warn)">0</div>
+      </div>
+      <div class="score-card">
+        <div class="label">Прошло</div>
+        <div class="value" id="cnt-ok" style="color:var(--ok)">0</div>
+      </div>
+    </div>
+
+    <div class="section-title">Результаты проверки</div>
+    <div class="checks-list" id="checks-list"></div>
+
+    <div class="manual-box">
+      <div class="manual-title">Проверь вручную через F12</div>
+      <ul class="manual-list" id="manual-list"></ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>SiteGuard — инструмент первичного аудита. <a href="https://nizamov-tech.vercel.app" target="_blank">Nizamov.tech</a></p>
+  </footer>
+
+</div>
+
+<script>
+function setUrl(u) {
+  document.getElementById('url-input').value = u;
+}
+
+function cleanDomain(raw) {
+  return raw.trim().replace(/^https?:\/\//, '').replace(/\/$/, '').split('/')[0];
+}
+
+function setProgress(p, text) {
+  document.getElementById('progress-fill').style.width = p + '%';
+  document.getElementById('progress-text').textContent = text;
+}
+
+async function startScan() {
+  const raw = document.getElementById('url-input').value;
+  if (!raw.trim()) return;
+  const domain = cleanDomain(raw);
+  const fullUrl = 'https://' + domain;
+
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'block';
+  const btn = document.getElementById('scan-btn');
+  btn.disabled = true;
+  btn.textContent = 'СКАНИРУЮ...';
+  btn.classList.add('scanning');
+
+  const checks = [];
+
+  setProgress(10, '// Проверяю SSL сертификат...');
+  await checkSSL(domain, checks);
+
+  setProgress(35, '// Проверяю заголовки безопасности...');
+  await checkHeaders(domain, checks);
+
+  setProgress(60, '// Проверяю DNS...');
+  await checkDNS(domain, checks);
+
+  setProgress(80, '// Проверяю утечки и открытые пути...');
+  await checkLeaks(domain, fullUrl, checks);
+
+  setProgress(100, '// Анализ завершён');
+  await new Promise(r => setTimeout(r, 300));
+
+  renderResults(checks, domain, fullUrl);
+
+  btn.disabled = false;
+  btn.textContent = 'СКАНИРОВАТЬ';
+  btn.classList.remove('scanning');
+  setTimeout(() => { document.getElementById('progress-wrap').style.display = 'none'; }, 500);
+}
+
+async function checkSSL(domain, checks) {
+  try {
+    const r = await fetch('https://api.ssllabs.com/api/v3/analyze?host=' + domain + '&fromCache=on&maxAge=24', { signal: AbortSignal.timeout(7000) });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.status === 'READY' && d.endpoints && d.endpoints.length) {
+        const grade = d.endpoints[0].grade || '?';
+        const good = ['A+','A','A-'].includes(grade);
+        checks.push({
+          level: good ? 'ok' : grade === 'B' ? 'warn' : 'crit',
+          title: 'SSL / TLS сертификат',
+          detail: 'SSL Labs оценка: ' + grade,
+          hint: good ? 'Сертификат настроен корректно' : 'Рекомендуется улучшить конфигурацию TLS'
+        });
+      } else {
+        checks.push({ level: 'info', title: 'SSL анализ запущен', detail: 'SSL Labs обрабатывает запрос (~60 сек)', hint: 'Попробуй снова через минуту или проверь вручную' });
+      }
+    } else throw new Error();
+  } catch {
+    try {
+      await fetch('https://' + domain, { method: 'HEAD', mode: 'no-cors', signal: AbortSignal.timeout(4000) });
+      checks.push({ level: 'ok', title: 'HTTPS активен', detail: 'Сайт отвечает по HTTPS', hint: 'Сертификат присутствует' });
+    } catch {
+      checks.push({ level: 'crit', title: 'HTTPS недоступен', detail: 'Сайт не отвечает по HTTPS', hint: 'Возможно истёк сертификат или используется HTTP' });
+    }
+  }
+}
+
+async function checkHeaders(domain, checks) {
+  try {
+    const r = await fetch('https://securityheaders.com/?q=https://' + encodeURIComponent(domain) + '&followRedirects=on', { signal: AbortSignal.timeout(7000) });
+    if (r.ok) {
+      const t = await r.text();
+      const m = t.match(/class="[^"]*grade[^"]*"[^>]*>\s*([A-F][+-]?)\s*</i);
+      if (m) {
+        const g = m[1];
+        const good = ['A+','A'].includes(g);
+        checks.push({
+          level: good ? 'ok' : ['B','C'].includes(g) ? 'warn' : 'crit',
+          title: 'Заголовки безопасности',
+          detail: 'SecurityHeaders.com: оценка ' + g,
+          hint: good ? 'HTTP заголовки настроены правильно' : 'Отсутствуют: CSP, HSTS, X-Frame-Options, Permissions-Policy'
+        });
+      } else {
+        checks.push({ level: 'info', title: 'Заголовки безопасности', detail: 'Не удалось автоматически получить оценку', hint: 'Проверь вручную: securityheaders.com' });
+      }
+    } else throw new Error();
+  } catch {
+    checks.push({ level: 'info', title: 'Заголовки безопасности', detail: 'Ручная проверка требуется', hint: 'HSTS, CSP, X-Frame-Options, X-Content-Type-Options' });
+  }
+}
+
+async function checkDNS(domain, checks) {
+  try {
+    const r = await fetch('https://dns.google/resolve?name=' + domain + '&type=A', { signal: AbortSignal.timeout(5000) });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.Answer && d.Answer.length) {
+        const ips = d.Answer.filter(a => a.type === 1).map(a => a.data);
+        checks.push({ level: 'ok', title: 'DNS резолвится', detail: 'IP: ' + ips.slice(0, 2).join(', '), hint: 'Домен активен и доступен' });
+
+        const mx = await fetch('https://dns.google/resolve?name=' + domain + '&type=MX', { signal: AbortSignal.timeout(3000) });
+        if (mx.ok) {
+          const mxd = await mx.json();
+          if (!mxd.Answer || !mxd.Answer.length) {
+            checks.push({ level: 'info', title: 'MX записи отсутствуют', detail: 'Email на этом домене не настроен', hint: 'Если планируется email на домене — настрой MX записи' });
+          }
+        }
+
+        const txt = await fetch('https://dns.google/resolve?name=' + domain + '&type=TXT', { signal: AbortSignal.timeout(3000) });
+        if (txt.ok) {
+          const txtd = await txt.json();
+          const hasSPF = txtd.Answer && txtd.Answer.some(a => a.data && a.data.includes('v=spf1'));
+          const hasDMARC = txtd.Answer && txtd.Answer.some(a => a.data && a.data.includes('v=DMARC1'));
+          if (!hasSPF) checks.push({ level: 'warn', title: 'SPF запись отсутствует', detail: 'Нет защиты от подделки email от этого домена', hint: 'Добавь TXT запись: v=spf1 ... ~all' });
+          if (!hasDMARC) checks.push({ level: 'warn', title: 'DMARC запись отсутствует', detail: 'Нет политики обработки подозрительных писем', hint: 'Добавь TXT запись для _dmarc.' + domain });
+        }
+      } else {
+        checks.push({ level: 'crit', title: 'DNS не резолвится', detail: 'Домен не найден в DNS', hint: 'Сайт недоступен или домен не привязан к хостингу' });
+      }
+    }
+  } catch {
+    checks.push({ level: 'warn', title: 'DNS проверка недоступна', detail: 'Не удалось запросить Google DNS', hint: 'Проверь: nslookup ' + domain });
+  }
+}
+
+async function checkLeaks(domain, fullUrl, checks) {
+  try {
+    const r = await fetch('https://haveibeenpwned.com/api/v2/breachedaccount/' + domain, {
+      headers: { 'User-Agent': 'SiteGuardScanner/1.0' },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (r.status === 404) {
+      checks.push({ level: 'ok', title: 'Утечки не обнаружены', detail: 'Домен не найден в базе HaveIBeenPwned', hint: 'Периодически проверяй email сотрудников вручную' });
+    } else if (r.ok) {
+      checks.push({ level: 'warn', title: 'Домен найден в утечках', detail: 'Обнаружен в базе HaveIBeenPwned', hint: 'Проверь детали на haveibeenpwned.com — смени пароли' });
+    }
+  } catch {
+    checks.push({ level: 'info', title: 'База утечек', detail: 'Проверь вручную: haveibeenpwned.com', hint: 'Введи email сотрудников и название домена' });
+  }
+
+  for (const path of ['/robots.txt', '/sitemap.xml']) {
+    try {
+      const r = await fetch(fullUrl + path, { mode: 'no-cors', signal: AbortSignal.timeout(3000) });
+      if (path === '/robots.txt') {
+        checks.push({ level: 'info', title: 'robots.txt доступен', detail: fullUrl + '/robots.txt', hint: 'Проверь: нет ли там упоминаний /admin, /backup, /config, /database' });
+      }
+    } catch {}
+  }
+}
+
+function gradeScore(crit, warn, ok) {
+  const score = Math.max(0, Math.min(100, 70 + ok * 5 - crit * 25 - warn * 10));
+  if (score >= 80) return { grade: 'A', color: 'var(--ok)' };
+  if (score >= 60) return { grade: 'B', color: 'var(--accent2)' };
+  if (score >= 40) return { grade: 'C', color: 'var(--warn)' };
+  return { grade: 'D', color: 'var(--danger)' };
+}
+
+function renderResults(checks, domain, fullUrl) {
+  const crit = checks.filter(c => c.level === 'crit').length;
+  const warn = checks.filter(c => c.level === 'warn').length;
+  const ok   = checks.filter(c => c.level === 'ok').length;
+  const { grade, color } = gradeScore(crit, warn, ok);
+
+  document.getElementById('score-grade').textContent = grade;
+  document.getElementById('score-grade').style.color = color;
+  document.getElementById('cnt-crit').textContent = crit;
+  document.getElementById('cnt-warn').textContent = warn;
+  document.getElementById('cnt-ok').textContent = ok;
+
+  const icons = { crit: '✕', warn: '⚠', ok: '✓', info: 'ℹ' };
+  const badgeClass = { crit: 'badge-crit', warn: 'badge-warn', ok: 'badge-ok', info: 'badge-info' };
+  const badgeLabel = { crit: 'Критично', warn: 'Важно', ok: 'Ок', info: 'Инфо' };
+  const iconColor = { crit: 'var(--danger)', warn: 'var(--warn)', ok: 'var(--ok)', info: 'var(--info)' };
+  const order = ['crit','warn','ok','info'];
+  const sorted = [...checks].sort((a,b) => order.indexOf(a.level) - order.indexOf(b.level));
+
+  document.getElementById('checks-list').innerHTML = sorted.map((c, i) => `
+    <div class="check-item fade-in" style="animation-delay: ${i * 0.05}s">
+      <div class="check-icon" style="color:${iconColor[c.level]}">${icons[c.level]}</div>
+      <div class="check-body">
+        <div class="check-top">
+          <span class="check-title">${c.title}</span>
+          <span class="badge ${badgeClass[c.level]}">${badgeLabel[c.level]}</span>
+        </div>
+        <div class="check-detail">${c.detail}</div>
+        <div class="check-hint">${c.hint}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const manualItems = [
+    `<b>Sources</b>: Ctrl+F → ищи <code>password</code>, <code>service_role</code>, <code>secret</code>, <code>token</code>`,
+    `<b>Network</b>: измени <code>id=123</code> на <code>id=124</code> — возвращает чужие данные?`,
+    `<b>Application → Cookies</b>: проверь флаги <code>HttpOnly</code> и <code>Secure</code>`,
+    `<b>Console</b>: нет ли <code>console.log</code> с персональными данными`,
+    `Открой: <a href="${fullUrl}/robots.txt" target="_blank">/robots.txt</a> &nbsp;|&nbsp; <a href="${fullUrl}/admin" target="_blank">/admin</a> &nbsp;|&nbsp; <a href="${fullUrl}/wp-admin" target="_blank">/wp-admin</a>`,
+    `Заголовки: <a href="https://securityheaders.com/?q=${encodeURIComponent(fullUrl)}" target="_blank">securityheaders.com →</a>`,
+    `SSL детали: <a href="https://www.ssllabs.com/ssltest/analyze.html?d=${domain}" target="_blank">ssllabs.com →</a>`
+  ];
+
+  document.getElementById('manual-list').innerHTML = manualItems.map(t => `<li>${t}</li>`).join('');
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.classList.add('fade-in');
+}
+
+document.getElementById('url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startScan();
+});
+</script>
+</body>
+</html>
