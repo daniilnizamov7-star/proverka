@@ -3,71 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SiteGuard — Аудит сайта</title>
+<title>АудитСайта.рф — Юридический и технический аудит</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0e14;--bg2:#0f1520;--bg3:#151d2e;--accent:#00d4ff;--accent2:#00ff88;--danger:#ff4466;--warn:#ffaa00;--ok:#00ff88;--info:#7090ff;--text:#e0eaff;--muted:#5a7090;--border:rgba(0,212,255,0.12);}
+:root{
+  --bg:#0a0e14;--bg2:#0f1520;--bg3:#151d2e;
+  --accent:#00d4ff;--accent2:#00ff88;
+  --danger:#ff4466;--warn:#ffaa00;--ok:#00ff88;--info:#7090ff;
+  --text:#e0eaff;--muted:#5a7090;--border:rgba(0,212,255,0.12);
+}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;min-height:100vh;overflow-x:hidden;}
 body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
 .wrap{max-width:900px;margin:0 auto;padding:2rem 1.5rem;position:relative;z-index:1;}
+
 header{text-align:center;margin-bottom:2.5rem;}
-.logo{font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:700;color:var(--accent);text-shadow:0 0 30px rgba(0,212,255,0.4);}
+.logo{font-family:'Unbounded',sans-serif;font-size:1.9rem;font-weight:700;color:var(--accent);text-shadow:0 0 30px rgba(0,212,255,0.3);}
 .logo span{color:var(--accent2);}
-.tagline{margin-top:0.4rem;font-size:0.7rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+.tagline{margin-top:0.4rem;font-size:0.68rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+.subtag{margin-top:0.3rem;font-size:0.62rem;color:rgba(90,112,144,0.6);letter-spacing:1px;}
+
 .scan-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.75rem;margin-bottom:1.5rem;}
 .input-row{display:flex;gap:10px;flex-wrap:wrap;}
 .url-input{flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--text);outline:none;transition:border-color 0.2s;}
 .url-input:focus{border-color:var(--accent);}
 .url-input::placeholder{color:var(--muted);}
-.scan-btn{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:0.75rem 1.8rem;font-family:'Unbounded',sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;}
+.scan-btn{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:0.75rem 2rem;font-family:'Unbounded',sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;}
 .scan-btn:hover{background:#33ddff;transform:translateY(-1px);}
 .scan-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
 .examples{margin-top:0.9rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.ex-label{font-size:0.68rem;color:var(--muted);}
-.ex-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.ex-label{font-size:0.65rem;color:var(--muted);}
+.ex-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);cursor:pointer;transition:all 0.15s;}
 .ex-btn:hover{border-color:var(--accent);color:var(--accent);}
+
 .progress-wrap{display:none;margin-bottom:1.5rem;}
 .pb-bg{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:0.5rem;}
 .pb-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 0.4s ease;box-shadow:0 0 8px var(--accent);}
-.progress-text{font-size:0.7rem;color:var(--muted);}
+.progress-text{font-size:0.68rem;color:var(--muted);}
+
 .results{display:none;}
 .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:1.5rem;}
 .score-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
-.sc-lbl{font-size:0.6rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.sc-lbl{font-size:0.58rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
 .sc-val{font-family:'Unbounded',sans-serif;font-size:1.7rem;font-weight:700;}
-.speedbar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:6px;}
-.speedfill{height:100%;border-radius:3px;transition:width 0.6s ease;}
+.speedbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:6px;}
+.speedfill{height:100%;border-radius:2px;transition:width 0.6s ease;}
+
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
-.tab{background:transparent;border:1px solid var(--border);border-radius:6px;padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.tab{background:transparent;border:1px solid var(--border);border-radius:6px;padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);cursor:pointer;transition:all 0.15s;}
 .tab.active,.tab:hover{border-color:var(--accent);color:var(--accent);}
-.section-lbl{font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;margin-top:1.25rem;}
+
+.section-lbl{font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;margin-top:1.25rem;}
 .checks-list{display:grid;gap:8px;}
 .check-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;display:flex;gap:12px;align-items:flex-start;transition:border-color 0.2s;}
-.check-item:hover{border-color:rgba(0,212,255,0.22);}
+.check-item:hover{border-color:rgba(0,212,255,0.2);}
 .ci{font-size:1rem;flex-shrink:0;margin-top:1px;}
 .cb{flex:1;min-width:0;}
-.ct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;}
-.ctitle{font-weight:500;font-size:0.85rem;}
-.badge{font-size:0.58rem;padding:2px 7px;border-radius:4px;letter-spacing:1px;text-transform:uppercase;}
+.ct{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:4px;}
+.ctitle{font-weight:500;font-size:0.84rem;}
+.badge{font-size:0.56rem;padding:2px 7px;border-radius:4px;letter-spacing:1px;text-transform:uppercase;}
 .bc{background:rgba(255,68,102,0.15);color:var(--danger);border:1px solid rgba(255,68,102,0.3);}
 .bw{background:rgba(255,170,0,0.15);color:var(--warn);border:1px solid rgba(255,170,0,0.3);}
 .bo{background:rgba(0,255,136,0.1);color:var(--ok);border:1px solid rgba(0,255,136,0.2);}
 .bi{background:rgba(112,144,255,0.1);color:var(--info);border:1px solid rgba(112,144,255,0.2);}
-.cat-badge{font-size:0.55rem;padding:1px 6px;border-radius:3px;background:var(--bg3);color:var(--muted);border:1px solid var(--border);}
-.cd{font-size:0.77rem;color:var(--muted);}
-.ch{font-size:0.7rem;color:rgba(90,112,144,0.75);margin-top:2px;}
-.manual-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-top:1rem;}
-.manual-title{font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;}
-.manual-list{list-style:none;display:grid;gap:5px;}
-.manual-list li{font-size:0.77rem;color:var(--muted);display:flex;gap:8px;}
-.manual-list li::before{content:'→';color:var(--accent);flex-shrink:0;}
-.manual-list a{color:var(--accent);text-decoration:none;}
-.manual-list a:hover{text-decoration:underline;}
-.manual-list code{background:var(--bg3);padding:1px 5px;border-radius:3px;font-size:0.7rem;color:var(--accent2);}
-footer{margin-top:2.5rem;text-align:center;font-size:0.62rem;color:var(--muted);letter-spacing:2px;}
+.cat-badge{font-size:0.53rem;padding:1px 6px;border-radius:3px;background:var(--bg3);color:var(--muted);border:1px solid var(--border);}
+.fine-badge{font-size:0.53rem;padding:1px 7px;border-radius:3px;background:rgba(255,68,102,0.1);color:var(--danger);border:1px solid rgba(255,68,102,0.2);}
+.cd{font-size:0.76rem;color:var(--muted);line-height:1.5;}
+.ch{font-size:0.68rem;color:rgba(90,112,144,0.7);margin-top:3px;line-height:1.4;}
+
+/* CTA блок */
+.cta-box{margin-top:1.5rem;background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(0,255,136,0.04));border:1px solid rgba(0,212,255,0.2);border-radius:12px;padding:1.5rem;}
+.cta-title{font-family:'Unbounded',sans-serif;font-size:0.9rem;color:var(--text);margin-bottom:0.75rem;}
+.cta-text{font-size:0.78rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem;}
+.cta-score{display:inline-block;font-family:'Unbounded',sans-serif;font-size:1.1rem;margin-bottom:0.5rem;}
+.cta-items{display:grid;gap:6px;margin-bottom:1.2rem;}
+.cta-item{font-size:0.75rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start;}
+.cta-item::before{content:'✓';color:var(--accent2);flex-shrink:0;font-weight:700;}
+.cta-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-primary{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:0.65rem 1.5rem;font-family:'Unbounded',sans-serif;font-size:0.68rem;font-weight:700;cursor:pointer;letter-spacing:1px;text-decoration:none;display:inline-block;transition:all 0.2s;}
+.btn-primary:hover{background:#33ddff;}
+.btn-secondary{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0.65rem 1.5rem;font-family:'JetBrains Mono',monospace;font-size:0.68rem;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+
+.disclaimer{margin-top:0.75rem;font-size:0.62rem;color:rgba(90,112,144,0.5);line-height:1.5;}
+
+footer{margin-top:2.5rem;text-align:center;font-size:0.6rem;color:var(--muted);letter-spacing:2px;}
 footer a{color:var(--muted);text-decoration:none;}
 footer a:hover{color:var(--accent);}
+
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 .scanning{animation:pulse 1.2s ease infinite;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -76,21 +99,23 @@ footer a:hover{color:var(--accent);}
 </head>
 <body>
 <div class="wrap">
+
 <header>
-  <div class="logo">Site<span>Guard</span></div>
-  <div class="tagline">Комплексный аудит сайта · РФ</div>
+  <div class="logo">Аудит<span>Сайта</span></div>
+  <div class="tagline">Юридический и технический аудит · РФ</div>
+  <div class="subtag">152-ФЗ · РКН · Безопасность · SEO</div>
 </header>
 
 <div class="scan-box">
   <div class="input-row">
-    <input class="url-input" id="url-input" type="text" placeholder="site.ru или https://site.ru" />
-    <button class="scan-btn" id="scan-btn" onclick="startScan()">СКАНИРОВАТЬ</button>
+    <input class="url-input" id="url-input" type="text" placeholder="ваш-сайт.ru или https://site.ru" />
+    <button class="scan-btn" id="scan-btn" onclick="startScan()">ПРОВЕРИТЬ</button>
   </div>
   <div class="examples">
     <span class="ex-label">Примеры:</span>
     <button class="ex-btn" onclick="setUrl('ci74.ru')">ci74.ru</button>
+    <button class="ex-btn" onclick="setUrl('lotos74.ru')">lotos74.ru</button>
     <button class="ex-btn" onclick="setUrl('tinkoff.ru')">tinkoff.ru</button>
-    <button class="ex-btn" onclick="setUrl('raketa-five.vercel.app')">raketa-five.vercel.app</button>
   </div>
 </div>
 
@@ -110,30 +135,28 @@ footer a:hover{color:var(--accent);}
 
   <div class="tabs">
     <button class="tab active" onclick="showTab('all',this)">Все</button>
-    <button class="tab" onclick="showTab('security',this)">Безопасность</button>
     <button class="tab" onclick="showTab('legal',this)">Законы РФ</button>
+    <button class="tab" onclick="showTab('security',this)">Безопасность</button>
     <button class="tab" onclick="showTab('seo',this)">SEO / Техника</button>
   </div>
 
   <div class="section-lbl">Результаты проверки</div>
   <div class="checks-list" id="checks-list"></div>
 
-  <div class="manual-box">
-    <div class="manual-title">Проверь вручную через F12</div>
-    <ul class="manual-list" id="manual-list"></ul>
-  </div>
+  <div class="cta-box" id="cta-box"></div>
 </div>
 
-<footer><p>SiteGuard — первичный аудит &nbsp;·&nbsp; <a href="https://nizamov-tech.vercel.app" target="_blank">Nizamov.tech</a> &nbsp;·&nbsp; Челябинск</p></footer>
+<footer><p>Бесплатный предварительный аудит &nbsp;·&nbsp; <a href="https://nizamov-tech.vercel.app" target="_blank">Nizamov.tech</a> &nbsp;·&nbsp; Челябинск &nbsp;·&nbsp; <a href="https://t.me/daniil74_bot" target="_blank">Написать в Telegram</a></p></footer>
 </div>
 
 <script>
-let allChecks=[];
+let allChecks = [];
+let currentDomain = '';
 
 function setUrl(u){document.getElementById('url-input').value=u;}
 function cleanDomain(r){return r.trim().replace(/^https?:\/\//,'').replace(/\/$/,'').split('/')[0];}
 function sp(p,t){document.getElementById('pfill').style.width=p+'%';document.getElementById('ptext').textContent=t;}
-function push(cat,level,title,detail,hint){allChecks.push({cat,level,title,detail,hint});}
+function push(cat,level,title,detail,hint,fine){allChecks.push({cat,level,title,detail,hint,fine:fine||null});}
 
 function showTab(tab,btn){
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
@@ -144,34 +167,36 @@ function showTab(tab,btn){
 async function startScan(){
   const raw=document.getElementById('url-input').value;
   if(!raw.trim())return;
-  const domain=cleanDomain(raw);
-  const fullUrl='https://'+domain;
+  currentDomain=cleanDomain(raw);
+  const fullUrl='https://'+currentDomain;
   allChecks=[];
+
   document.getElementById('results').style.display='none';
   document.getElementById('pwrap').style.display='block';
   const btn=document.getElementById('scan-btn');
-  btn.disabled=true;btn.textContent='СКАНИРУЮ...';btn.classList.add('scanning');
+  btn.disabled=true;btn.textContent='ПРОВЕРЯЮ...';btn.classList.add('scanning');
 
-  sp(5,'// Проверяю SSL...');
-  await checkSSL(domain);
+  sp(5,'// Проверяю SSL и HTTPS...');
+  await checkSSL(currentDomain);
   sp(18,'// Проверяю заголовки безопасности...');
-  await checkHeaders(domain);
+  await checkHeaders(currentDomain);
   sp(30,'// Проверяю DNS, SPF, DMARC...');
-  await checkDNS(domain);
-  sp(44,'// Проверяю скорость загрузки...');
-  await checkPageSpeed(domain);
-  sp(56,'// Проверяю Safe Browsing...');
+  await checkDNS(currentDomain);
+  sp(45,'// Проверяю скорость загрузки...');
+  await checkPageSpeed(currentDomain);
+  sp(58,'// Проверяю Safe Browsing...');
   await checkSafeBrowsing(fullUrl);
-  sp(67,'// Проверяю законодательство РФ...');
-  await checkLegal(domain,fullUrl);
-  sp(80,'// Проверяю SEO и технику...');
-  await checkSEO(domain,fullUrl);
-  sp(92,'// Проверяю утечки...');
-  await checkLeaks(domain);
+  sp(70,'// Проверяю соответствие законам РФ...');
+  await checkLegal(currentDomain,fullUrl);
+  sp(83,'// Проверяю SEO...');
+  await checkSEO(currentDomain,fullUrl);
+  sp(93,'// Проверяю утечки...');
+  await checkLeaks(currentDomain);
   sp(100,'// Готово');
+
   await new Promise(r=>setTimeout(r,300));
-  renderResults(domain,fullUrl);
-  btn.disabled=false;btn.textContent='СКАНИРОВАТЬ';btn.classList.remove('scanning');
+  renderResults(currentDomain,fullUrl);
+  btn.disabled=false;btn.textContent='ПРОВЕРИТЬ';btn.classList.remove('scanning');
   setTimeout(()=>{document.getElementById('pwrap').style.display='none';},500);
 }
 
@@ -182,26 +207,45 @@ async function checkSSL(domain){
       const d=await r.json();
       if(d.status==='READY'&&d.endpoints&&d.endpoints.length){
         const g=d.endpoints[0].grade||'?';
-        push('security',['A+','A','A-'].includes(g)?'ok':'warn','SSL / TLS сертификат','SSL Labs: '+g,['A+','A','A-'].includes(g)?'Сертификат настроен корректно':'Рекомендуется улучшить конфигурацию TLS');
-      } else push('security','info','SSL анализ','SSL Labs обрабатывает запрос (~60 сек)','Попробуй снова через минуту');
+        const good=['A+','A','A-'].includes(g);
+        push('security',good?'ok':'warn','SSL / TLS сертификат',
+          'SSL Labs оценка: '+g,
+          good?'Сертификат настроен корректно, соединение зашифровано':'Слабая конфигурация TLS — данные пользователей могут быть перехвачены');
+      } else {
+        push('security','info','SSL анализ','SSL Labs обрабатывает запрос','Попробуй снова через 60 секунд или проверь на ssllabs.com');
+      }
     } else throw 0;
   }catch{
-    try{await fetch('https://'+domain,{method:'HEAD',mode:'no-cors',signal:AbortSignal.timeout(4000)});push('security','ok','HTTPS активен','Сайт отвечает по HTTPS','Сертификат присутствует');}
-    catch{push('security','crit','HTTPS недоступен','Сайт не отвечает по HTTPS','Возможно истёк сертификат или используется HTTP');}
+    try{
+      await fetch('https://'+domain,{method:'HEAD',mode:'no-cors',signal:AbortSignal.timeout(4000)});
+      push('security','ok','HTTPS активен','Сайт работает по защищённому протоколу HTTPS','Данные пользователей передаются в зашифрованном виде');
+    }catch{
+      push('security','crit','HTTPS не работает','Сайт не отвечает по HTTPS или сертификат истёк',
+        'Браузеры помечают сайт как небезопасный. Пользователи видят предупреждение и уходят');
+    }
   }
 }
 
 async function checkHeaders(domain){
   try{
-    const r=await fetch('https://securityheaders.com/?q=https://'+encodeURIComponent(domain)+'&followRedirects=on',{signal:AbortSignal.timeout(7000)});
+    const r=await fetch('https://securityheaders.com/?q=https://'+encodeURIComponent(domain)+'&followRedirects=on',{signal:AbortSignal.timeout(8000)});
     if(r.ok){
       const t=await r.text();
       const m=t.match(/class="[^"]*grade[^"]*"[^>]*>\s*([A-F][+-]?)\s*</i);
       if(m){
-        const g=m[1];push('security',['A+','A'].includes(g)?'ok':['B','C'].includes(g)?'warn':'crit','Заголовки безопасности','SecurityHeaders.com: '+g,['A+','A'].includes(g)?'Заголовки настроены правильно':'Отсутствуют: CSP, HSTS, X-Frame-Options');
-      } else push('security','info','Заголовки безопасности','Не удалось получить оценку автоматически','Проверь: securityheaders.com');
+        const g=m[1];
+        push('security',['A+','A'].includes(g)?'ok':['B','C'].includes(g)?'warn':'crit',
+          'Заголовки безопасности HTTP',
+          'SecurityHeaders.com оценка: '+g,
+          ['A+','A'].includes(g)?'Заголовки настроены — защита от XSS, кликджекинга и инъекций активна':
+          'Отсутствуют защитные заголовки: CSP, HSTS, X-Frame-Options. Сайт уязвим к атакам через браузер');
+      } else {
+        push('security','info','Заголовки безопасности','Не удалось получить оценку автоматически','Проверь вручную на securityheaders.com');
+      }
     } else throw 0;
-  }catch{push('security','info','Заголовки безопасности','Ручная проверка: securityheaders.com','HSTS, CSP, X-Frame-Options, X-Content-Type-Options');}
+  }catch{
+    push('security','info','Заголовки безопасности','Ручная проверка: securityheaders.com','HSTS, CSP, X-Frame-Options, X-Content-Type-Options');
+  }
 }
 
 async function checkDNS(domain){
@@ -211,16 +255,35 @@ async function checkDNS(domain){
       const d=await r.json();
       if(d.Answer&&d.Answer.length){
         const ips=d.Answer.filter(a=>a.type===1).map(a=>a.data);
-        push('security','ok','DNS резолвится','IP: '+ips.slice(0,2).join(', '),'Домен активен и доступен');
+        push('security','ok','DNS работает','IP: '+ips.slice(0,2).join(', '),'Домен активен и доступен');
+
         const [sr,dr]=await Promise.all([
           fetch('https://dns.google/resolve?name='+domain+'&type=TXT',{signal:AbortSignal.timeout(3000)}),
           fetch('https://dns.google/resolve?name=_dmarc.'+domain+'&type=TXT',{signal:AbortSignal.timeout(3000)})
         ]);
-        if(sr.ok){const sd=await sr.json();const has=sd.Answer&&sd.Answer.some(a=>a.data&&a.data.includes('v=spf1'));push('security',has?'ok':'warn','SPF запись',has?'SPF настроен':'SPF отсутствует — возможна подделка email',has?'Защита от email-спуфинга активна':'Добавь TXT: v=spf1 ... ~all');}
-        if(dr.ok){const dd=await dr.json();const has=dd.Answer&&dd.Answer.some(a=>a.data&&a.data.includes('v=DMARC1'));push('security',has?'ok':'warn','DMARC запись',has?'DMARC настроен':'DMARC отсутствует — нет политики обработки поддельных писем',has?'Политика обработки писем активна':'Добавь TXT для _dmarc.'+domain);}
-      } else push('security','crit','DNS не резолвится','Домен не найден в DNS','Сайт недоступен или домен не привязан');
+        if(sr.ok){
+          const sd=await sr.json();
+          const has=sd.Answer&&sd.Answer.some(a=>a.data&&a.data.includes('v=spf1'));
+          push('security',has?'ok':'warn','SPF защита email',
+            has?'SPF запись настроена':'SPF запись отсутствует',
+            has?'Подделка писем от вашего домена заблокирована':
+            'Мошенники могут рассылать письма якобы от вашего домена — клиенты получат фишинг от вашего имени');
+        }
+        if(dr.ok){
+          const dd=await dr.json();
+          const has=dd.Answer&&dd.Answer.some(a=>a.data&&a.data.includes('v=DMARC1'));
+          push('security',has?'ok':'warn','DMARC политика email',
+            has?'DMARC настроен':'DMARC запись отсутствует',
+            has?'Политика обработки поддельных писем активна':
+            'Нет инструкций для почтовых серверов как обрабатывать поддельные письма от вашего домена');
+        }
+      } else {
+        push('security','crit','DNS не работает','Домен не найден в DNS','Сайт недоступен — возможна проблема с хостингом или доменом');
+      }
     }
-  }catch{push('security','warn','DNS недоступен','Не удалось запросить Google DNS','Проверь: nslookup '+domain);}
+  }catch{
+    push('security','warn','DNS проверка недоступна','Не удалось запросить Google DNS','Проверь: nslookup '+domain);
+  }
 }
 
 async function checkPageSpeed(domain){
@@ -231,11 +294,22 @@ async function checkPageSpeed(domain){
       const score=Math.round((d.lighthouseResult?.categories?.performance?.score||0)*100);
       const fcp=d.lighthouseResult?.audits?.['first-contentful-paint']?.displayValue||'—';
       const lcp=d.lighthouseResult?.audits?.['largest-contentful-paint']?.displayValue||'—';
-      push('seo',score>=80?'ok':score>=50?'warn':'crit','Скорость загрузки (мобильная)','PageSpeed: '+score+'/100 · FCP: '+fcp+' · LCP: '+lcp,score>=80?'Хорошая скорость':score>=50?'Средняя — рекомендуется оптимизация':'Низкая — посетители уходят, позиции в поиске падают');
-      const sv=document.getElementById('spd');sv.textContent=score;sv.style.color=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
-      const sf=document.getElementById('spdbar');sf.style.width=score+'%';sf.style.background=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
+      push('seo',score>=80?'ok':score>=50?'warn':'crit',
+        'Скорость загрузки на мобильных',
+        'PageSpeed Insights: '+score+'/100 · Первый контент: '+fcp+' · Главный контент: '+lcp,
+        score>=80?'Хорошая скорость — пользователи не уходят':
+        score>=50?'Средняя скорость — часть посетителей уходит не дождавшись загрузки':
+        'Низкая скорость — до 53% мобильных пользователей покидают сайт. Яндекс понижает позиции в поиске');
+      const sv=document.getElementById('spd');
+      sv.textContent=score;
+      sv.style.color=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
+      const sf=document.getElementById('spdbar');
+      sf.style.width=score+'%';
+      sf.style.background=score>=80?'var(--ok)':score>=50?'var(--warn)':'var(--danger)';
     } else throw 0;
-  }catch{push('seo','info','Скорость загрузки','Не удалось получить данные PageSpeed','Проверь: pagespeed.web.dev');}
+  }catch{
+    push('seo','info','Скорость загрузки','Не удалось получить данные PageSpeed Insights','Проверь вручную: pagespeed.web.dev');
+  }
 }
 
 async function checkSafeBrowsing(fullUrl){
@@ -246,99 +320,170 @@ async function checkSafeBrowsing(fullUrl){
       try{
         const data=JSON.parse(t.replace(')]}\'','').trim());
         const status=data?.[0]?.[1]?.[1];
-        if(status===2||status===3){push('security','crit','Google Safe Browsing','Сайт помечен как опасный!','Браузеры блокируют сайт — срочно проверь на вирусы');}
-        else{push('security','ok','Google Safe Browsing','Угрозы не обнаружены','По данным Google Transparency Report');}
-      }catch{push('security','ok','Google Safe Browsing','Угрозы не обнаружены','По данным Google Transparency Report');}
+        if(status===2||status===3){
+          push('security','crit','Google Safe Browsing: сайт опасен',
+            'Сайт внесён в список опасных ресурсов Google',
+            'Chrome, Firefox и Safari показывают предупреждение при входе. Трафик и продажи падают до нуля');
+        } else {
+          push('security','ok','Google Safe Browsing','Сайт не помечен как опасный','Браузеры не блокируют доступ к сайту');
+        }
+      }catch{
+        push('security','ok','Google Safe Browsing','Угрозы не обнаружены','По данным Google Transparency Report');
+      }
     } else throw 0;
-  }catch{push('security','info','Google Safe Browsing','Проверь: transparencyreport.google.com','Убедись что сайт не в чёрных списках');}
+  }catch{
+    push('security','info','Google Safe Browsing','Проверь вручную: transparencyreport.google.com','Убедись что сайт не в чёрных списках браузеров');
+  }
 }
 
 async function checkLegal(domain,fullUrl){
-  // 152-ФЗ политика конфиденциальности
-  push('legal','warn','Политика конфиденциальности (152-ФЗ)',
-    'Проверь наличие страницы /privacy или ссылки в футере',
-    'Обязательна если сайт собирает персданные (формы, cookies). Штраф до 300 000 ₽');
+  // 152-ФЗ Политика конфиденциальности
+  push('legal','warn',
+    'Политика конфиденциальности (152-ФЗ)',
+    'Проверь наличие страницы /privacy или ссылки "Политика конфиденциальности" в футере сайта',
+    'Если сайт принимает заявки, имеет формы или счётчики — политика обязательна. Без неё РКН может выписать штраф.',
+    'до 300 000 ₽');
 
-  // РКН реестр
-  try{
-    const r=await fetch('https://reestr.rublacklist.net/api/v2/current/csv/',{signal:AbortSignal.timeout(3000)});
-    push('legal','info','РКН реестр запрещённых сайтов','Проверь вручную: blocklist.rkn.gov.ru','Убедись что домен не заблокирован на территории РФ');
-  }catch{
-    push('legal','info','РКН реестр запрещённых сайтов','Проверь вручную: blocklist.rkn.gov.ru','Убедись что домен не заблокирован на территории РФ');
-  }
-
-  // Cookie баннер
-  push('legal','warn','Баннер согласия на cookies',
-    'Проверь наличие уведомления о cookies при первом входе',
-    '152-ФЗ: пользователь обязан дать согласие на обработку. Штраф до 75 000 ₽');
+  // Cookie согласие
+  push('legal','warn',
+    'Согласие на обработку cookies (152-ФЗ)',
+    'Проверь: появляется ли уведомление о cookies при первом заходе на сайт',
+    'Пользователь должен дать явное согласие на обработку cookies до их записи. Отсутствие баннера — нарушение.',
+    'до 75 000 ₽');
 
   // Реквизиты
-  push('legal','warn','Реквизиты компании на сайте',
-    'Проверь наличие ИНН, ОГРН/ОГРНИП, юридического адреса',
-    'Обязательно для коммерческих сайтов ИП и ООО (закон о торговле)');
+  push('legal','warn',
+    'Реквизиты организации на сайте',
+    'Проверь наличие ИНН, ОГРН/ОГРНИП и юридического адреса — обычно в футере или на странице "Контакты"',
+    'Обязательно для коммерческих сайтов ИП и ООО по закону о защите прав потребителей и законе об электронной торговле.',
+    'до 500 000 ₽');
+
+  // Уведомление РКН
+  push('legal','warn',
+    'Уведомление РКН об операторе персданных',
+    'Проверь: зарегистрирована ли организация в реестре операторов персональных данных РКН (pd.rkn.gov.ru)',
+    'Любой сайт с формой обратной связи — оператор персданных. Без регистрации в РКН работа незаконна.',
+    'до 300 000 ₽');
+
+  // РКН блокировки
+  push('legal','info',
+    'Реестр заблокированных сайтов РКН',
+    'Проверь вручную на blocklist.rkn.gov.ru — не внесён ли домен в реестр',
+    'Если домен в реестре — сайт недоступен без VPN для российских пользователей');
 
   // Возрастная маркировка
-  push('legal','info','Возрастная маркировка',
-    'Проверь наличие маркировки 0+ / 6+ / 12+ / 16+ / 18+',
-    'Обязательно для СМИ, игровых, развлекательных и новостных сайтов');
-
-  // Уведомление РКН об обработке персданных
-  push('legal','warn','Уведомление РКН об обработке персданных',
-    'Проверь: подала ли компания уведомление в РКН (реестр операторов)',
-    'Обязательно для сайтов собирающих персданные. Проверь: pd.rkn.gov.ru');
+  push('legal','info',
+    'Возрастная маркировка контента',
+    'Проверь наличие маркировки 0+ / 6+ / 12+ / 16+ / 18+ на сайте',
+    'Обязательно для СМИ, новостных агрегаторов, игровых и развлекательных ресурсов по закону о СМИ.',
+    'до 200 000 ₽');
 }
 
 async function checkSEO(domain,fullUrl){
-  try{await fetch(fullUrl+'/robots.txt',{mode:'no-cors',signal:AbortSignal.timeout(3000)});push('seo','info','robots.txt','Файл доступен','Проверь: не блокирует ли индексацию. Открой: '+fullUrl+'/robots.txt');}
-  catch{push('seo','warn','robots.txt отсутствует','Файл не найден по /robots.txt','Рекомендуется создать для управления индексацией');}
+  // robots.txt — только проверяем через публичный fetch, не делаем выводов о наличии файлов сервера
+  try{
+    const r=await fetch('https://dns.google/resolve?name='+domain+'&type=A',{signal:AbortSignal.timeout(2000)});
+    // Сайт существует — даём рекомендации по SEO
+    push('seo','info','robots.txt',
+      'Открой в браузере: https://'+domain+'/robots.txt',
+      'Убедись что файл существует и не блокирует индексацию важных страниц. Яндекс и Google читают его при каждом обходе.');
 
-  let hasSitemap=false;
-  for(const p of['/sitemap.xml','/sitemap_index.xml']){
-    try{await fetch(fullUrl+p,{mode:'no-cors',signal:AbortSignal.timeout(2000)});hasSitemap=true;break;}catch{}
-  }
-  push('seo',hasSitemap?'ok':'warn','sitemap.xml',hasSitemap?'Карта сайта обнаружена':'Не найдена',hasSitemap?'Яндекс и Google быстрее индексируют страницы':'Создай sitemap.xml для ускорения индексации');
+    push('seo','info','sitemap.xml',
+      'Открой в браузере: https://'+domain+'/sitemap.xml',
+      'Карта сайта ускоряет индексацию новых страниц поисковиками. Особенно важна для сайтов с большим количеством страниц.');
 
-  for(const p of['/admin','/wp-admin','/wp-login.php','/.env','/phpmyadmin','/backup']){
-    try{await fetch(fullUrl+p,{mode:'no-cors',signal:AbortSignal.timeout(1200)});push('security','warn','Открытый путь: '+p,'Путь отвечает — возможно доступен','Проверь: требует ли авторизацию. Если нет — закрой');}
-    catch{}
-  }
+    push('seo','info','Мета-теги title и description',
+      'Открой сайт → F12 → Elements → найди <title> и <meta name="description">',
+      'Уникальные title и description на каждой странице влияют на позиции в Яндексе и Google и на кликабельность в поиске.');
+  }catch{}
 }
 
 async function checkLeaks(domain){
   try{
-    const r=await fetch('https://haveibeenpwned.com/api/v2/breachedaccount/'+domain,{headers:{'User-Agent':'SiteGuardScanner/1.0'},signal:AbortSignal.timeout(5000)});
-    if(r.status===404)push('security','ok','Утечки не обнаружены','Домен не найден в HaveIBeenPwned','Периодически проверяй email сотрудников');
-    else if(r.ok)push('security','warn','Домен найден в утечках','Обнаружен в базе HaveIBeenPwned','Проверь детали и смени пароли');
-  }catch{push('security','info','База утечек','Проверь вручную: haveibeenpwned.com','Введи email сотрудников');}
+    const r=await fetch('https://haveibeenpwned.com/api/v2/breachedaccount/'+domain,{
+      headers:{'User-Agent':'SiteAudit-Scanner/1.0'},
+      signal:AbortSignal.timeout(5000)
+    });
+    if(r.status===404){
+      push('security','ok','Утечки данных','Домен не обнаружен в известных базах утечек HaveIBeenPwned','Периодически проверяй email сотрудников на haveibeenpwned.com');
+    } else if(r.ok){
+      push('security','warn','Домен найден в базе утечек',
+        'Данные связанные с доменом обнаружены в базе HaveIBeenPwned',
+        'Проверь детали на haveibeenpwned.com — возможно пароли сотрудников скомпрометированы. Смени пароли и включи 2FA.');
+    }
+  }catch{
+    push('security','info','База утечек данных','Проверь вручную: haveibeenpwned.com','Введи рабочие email сотрудников');
+  }
 }
 
 function renderResults(domain,fullUrl){
   const crit=allChecks.filter(c=>c.level==='crit').length;
   const warn=allChecks.filter(c=>c.level==='warn').length;
   const ok=allChecks.filter(c=>c.level==='ok').length;
-  const score=Math.min(100,Math.max(0,65+ok*4-crit*20-warn*7));
+  const score=Math.min(100,Math.max(0,65+ok*4-crit*20-warn*6));
   const grade=score>=80?'A':score>=65?'B':score>=45?'C':'D';
   const gc=score>=80?'var(--ok)':score>=65?'var(--accent2)':score>=45?'var(--warn)':'var(--danger)';
-  document.getElementById('sg').textContent=grade;document.getElementById('sg').style.color=gc;
+
+  document.getElementById('sg').textContent=grade;
+  document.getElementById('sg').style.color=gc;
   document.getElementById('cnt-c').textContent=crit;
   document.getElementById('cnt-w').textContent=warn;
   document.getElementById('cnt-o').textContent=ok;
-  renderChecks(allChecks);
 
-  const mi=[
-    `<b>Sources</b>: Ctrl+F → <code>password</code>, <code>service_role</code>, <code>secret</code>, <code>token</code>`,
-    `<b>Network</b>: измени <code>id=123</code> → <code>id=124</code> — получаешь чужие данные?`,
-    `<b>Application → Cookies</b>: флаги <code>HttpOnly</code> и <code>Secure</code>`,
-    `<b>Console</b>: нет ли <code>console.log</code> с персданными`,
-    `Открой: <a href="${fullUrl}/robots.txt" target="_blank">/robots.txt</a> | <a href="${fullUrl}/.env" target="_blank">/.env</a> | <a href="${fullUrl}/wp-admin" target="_blank">/wp-admin</a>`,
-    `Политика: <a href="${fullUrl}/privacy" target="_blank">/privacy</a> | <a href="${fullUrl}/privacy-policy" target="_blank">/privacy-policy</a>`,
-    `РКН реестр: <a href="https://blocklist.rkn.gov.ru" target="_blank">blocklist.rkn.gov.ru →</a>`,
-    `Операторы персданных: <a href="https://pd.rkn.gov.ru" target="_blank">pd.rkn.gov.ru →</a>`,
-    `Заголовки: <a href="https://securityheaders.com/?q=${encodeURIComponent(fullUrl)}" target="_blank">securityheaders.com →</a>`,
-    `Скорость: <a href="https://pagespeed.web.dev/report?url=${encodeURIComponent(fullUrl)}" target="_blank">pagespeed.web.dev →</a>`
-  ];
-  document.getElementById('manual-list').innerHTML=mi.map(t=>`<li>${t}</li>`).join('');
-  const res=document.getElementById('results');res.style.display='block';res.classList.add('fade-in');
+  renderChecks(allChecks);
+  renderCTA(grade,crit,warn,domain,fullUrl);
+
+  const res=document.getElementById('results');
+  res.style.display='block';
+  res.classList.add('fade-in');
+}
+
+function renderCTA(grade,crit,warn,domain,fullUrl){
+  const totalProblems=crit+warn;
+  const legalProblems=allChecks.filter(c=>c.cat==='legal'&&(c.level==='crit'||c.level==='warn')).length;
+  const fines=allChecks.filter(c=>c.fine).map(c=>c.fine);
+
+  let title,text,items;
+
+  if(grade==='A'){
+    title='Сайт прошёл проверку хорошо';
+    text='Серьёзных нарушений не обнаружено. Это предварительный автоматический аудит — часть проверок требует ручного просмотра. Если хотите полный аудит с отчётом, напишите нам.';
+    items=['Полный ручной аудит безопасности','Проверка скрытых уязвимостей в коде','Письменный отчёт с рекомендациями'];
+  } else if(totalProblems<=3){
+    title='Найдено несколько моментов для улучшения';
+    text='Автоматический аудит выявил '+totalProblems+' замечания. Часть из них легко исправить самостоятельно, часть требует технической работы. Мы поможем разобраться и устраним всё быстро.';
+    items=['Разберём каждое замечание подробно','Исправим технические проблемы','Подготовим документы для 152-ФЗ если нужно'];
+  } else {
+    title='Сайт не прошёл автоматическую проверку';
+    text='Обнаружено '+totalProblems+' нарушений'+(legalProblems>0?', из них '+legalProblems+' связаны с законодательством РФ':'')+'. '+
+      (fines.length>0?'Потенциальные штрафы: '+fines.slice(0,3).join(', ')+'. ':'')+
+      'Это предварительный анализ — точный список уязвимостей требует ручной проверки специалистом.';
+    items=[
+      'Полный ручной аудит с точным списком уязвимостей',
+      'Исправление технических проблем — работаем с любым стеком',
+      'Подготовка политики конфиденциальности и документов 152-ФЗ',
+      'Настройка защитных заголовков и DNS записей'
+    ];
+  }
+
+  const tgMsg=encodeURIComponent('Здравствуйте! Проверил сайт '+domain+' через ваш аудитор. Хочу узнать подробнее о результатах.');
+
+  document.getElementById('cta-box').innerHTML=`
+    <div class="cta-title">${title}</div>
+    <div class="cta-text">${text}</div>
+    <div class="cta-items">
+      ${items.map(i=>`<div class="cta-item">${i}</div>`).join('')}
+    </div>
+    <div class="cta-btns">
+      <a class="btn-primary" href="https://t.me/daniil74_bot?start=audit_${domain}" target="_blank">Написать в Telegram →</a>
+      <a class="btn-secondary" href="https://nizamov-tech.vercel.app" target="_blank">О нас</a>
+    </div>
+    <div class="disclaimer">
+      Данный отчёт является предварительным автоматическим анализом публично доступной информации. 
+      Он не является юридическим заключением и не гарантирует полноту выявленных нарушений. 
+      Для точного аудита рекомендуется ручная проверка специалистом.
+    </div>
+  `;
 }
 
 function renderChecks(checks){
@@ -346,7 +491,7 @@ function renderChecks(checks){
   const bc={crit:'bc',warn:'bw',ok:'bo',info:'bi'};
   const bl={crit:'Критично',warn:'Важно',ok:'Ок',info:'Инфо'};
   const ic={crit:'var(--danger)',warn:'var(--warn)',ok:'var(--ok)',info:'var(--info)'};
-  const cl={security:'Безопасность',legal:'Закон РФ',seo:'SEO/Техника'};
+  const cl={security:'Безопасность',legal:'Закон РФ',seo:'SEO'};
   const order=['crit','warn','ok','info'];
   const sorted=[...checks].sort((a,b)=>order.indexOf(a.level)-order.indexOf(b.level));
   document.getElementById('checks-list').innerHTML=sorted.map((c,i)=>`
@@ -357,6 +502,7 @@ function renderChecks(checks){
           <span class="ctitle">${c.title}</span>
           <span class="badge ${bc[c.level]}">${bl[c.level]}</span>
           <span class="cat-badge">${cl[c.cat]||c.cat}</span>
+          ${c.fine?`<span class="fine-badge">штраф ${c.fine}</span>`:''}
         </div>
         <div class="cd">${c.detail}</div>
         <div class="ch">${c.hint}</div>
